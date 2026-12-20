@@ -1,40 +1,42 @@
 #include "raylib.h"
+#include "raymath.h"
 
 #define SCREEN_WIDTH 1280
-#define SCREEN_HEIGHT 1024
+#define SCREEN_HEIGHT 720
 
 #define PLAYER_SPEED 180.0f
+#define PLAYER_RADIUS 20.0f
 
 typedef struct Player {
   Vector2 position;
 } Player;
 
-void update_player_position(Player *player, float deltaTime) {
-  // process player input, normalized for diagonal movement
-  float moveX = 0.0f;
-  float moveY = 0.0f;
+static void update_player_position(Player *player, float delta_time) {
 
-  if (IsKeyDown(KEY_D))
-    moveX += PLAYER_SPEED * deltaTime;
-  if (IsKeyDown(KEY_A))
-    moveX -= PLAYER_SPEED * deltaTime;
-  if (IsKeyDown(KEY_S))
-    moveY += PLAYER_SPEED * deltaTime;
-  if (IsKeyDown(KEY_W))
-    moveY -= PLAYER_SPEED * deltaTime;
+  bool right = IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT);
+  bool left = IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
+  bool up = IsKeyDown(KEY_W) || IsKeyDown(KEY_UP);
+  bool down = IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN);
+  Vector2 direction = {
+      .x = right - left,
+      .y = down - up,
+  };
+  direction = Vector2Normalize(direction);
+
+  Vector2 velocity = Vector2Scale(direction, PLAYER_SPEED);
+  player->position =
+      Vector2Add(player->position, Vector2Scale(velocity, delta_time));
 
   // keep the player within the screen bounds
-  player->position.x += moveX;
-  if (player->position.x < 0)
-    player->position.x = 0;
-  if (player->position.x > SCREEN_WIDTH)
-    player->position.x = SCREEN_WIDTH;
+  if (player->position.x - PLAYER_RADIUS < 0)
+    player->position.x = PLAYER_RADIUS;
+  if (player->position.x + PLAYER_RADIUS > SCREEN_WIDTH)
+    player->position.x = SCREEN_WIDTH - PLAYER_RADIUS;
 
-  player->position.y += moveY;
-  if (player->position.y < 0)
-    player->position.y = 0;
-  if (player->position.y > SCREEN_HEIGHT)
-    player->position.y = SCREEN_HEIGHT;
+  if (player->position.y - PLAYER_RADIUS < 0)
+    player->position.y = PLAYER_RADIUS;
+  if (player->position.y + PLAYER_RADIUS > SCREEN_HEIGHT)
+    player->position.y = SCREEN_HEIGHT - PLAYER_RADIUS;
 }
 
 int main(void) {
@@ -54,7 +56,7 @@ int main(void) {
     ClearBackground(RAYWHITE);
 
     // draw player
-    DrawCircleV(player.position, 20.0f, BLUE);
+    DrawCircleV(player.position, PLAYER_RADIUS, BLUE);
 
     EndDrawing();
   }
