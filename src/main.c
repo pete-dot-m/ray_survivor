@@ -1,4 +1,4 @@
-#include "core/config.h"
+#include "config.h"
 #include "raylib.h"
 #include "raymath.h"
 #include <float.h>
