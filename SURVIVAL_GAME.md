@@ -61,14 +61,14 @@ from the pool below. Show the current and resulting values. Keys 1–3
 apply one choice. If enough XP remains for another level, offer another
 choice before resuming.
 
-| Upgrade | Effect per pick | Limit |
-| --- | --- | --- |
-| Rapid fire | Multiply shot cooldown by 0.85 | 0.2 second minimum |
-| Heavy shot | Add 1 damage | 3 damage total |
-| Split shot | Add 1 projectile in a narrow fan | 3 shots total |
-| Quick feet | Add 15 pixels per second | 240 pixels per second |
-| Magnet | Add 20 pixels of pickup range | 115 pixels |
-| Vitality | Add 1 max HP and heal 1 HP | Repeatable |
+| Upgrade    | Effect per pick                  | Limit                 |
+| ---------- | -------------------------------- | --------------------- |
+| Rapid fire | Multiply shot cooldown by 0.85   | 0.2 second minimum    |
+| Heavy shot | Add 1 damage                     | 3 damage total        |
+| Split shot | Add 1 projectile in a narrow fan | 3 shots total         |
+| Quick feet | Add 15 pixels per second         | 240 pixels per second |
+| Magnet     | Add 20 pixels of pickup range    | 115 pixels            |
+| Vitality   | Add 1 max HP and heal 1 HP       | Repeatable            |
 
 Exclude capped upgrades. If fewer than three remain, show only the
 available choices. Keep Vitality available so a level-up always works.
@@ -81,11 +81,11 @@ move or deal damage. Pick Split Shot and verify the next volley changes.
 - Count down only during active play. Increase pressure by changing the
   spawn interval at minute boundaries. Keep enemy behavior predictable.
 
-| Elapsed time | Spawn interval | Enemy HP | Playtest goal |
-| --- | ---: | ---: | --- |
-| 0–59 seconds | 1.5 s | 2 | Learn to dodge and earn the first upgrade |
-| 60–119 seconds | 0.8 s | 2 | Choose between safe space and nearby gems |
-| 120–179 seconds | 0.4 s | 3 | Use the accumulated upgrades to hold out |
+| Elapsed time    | Spawn interval | Enemy HP | Playtest goal                             |
+| --------------- | -------------: | -------: | ----------------------------------------- |
+| 0–59 seconds    |          1.5 s |        2 | Learn to dodge and earn the first upgrade |
+| 60–119 seconds  |          0.8 s |        2 | Choose between safe space and nearby gems |
+| 120–179 seconds |          0.4 s |        3 | Use the accumulated upgrades to hold out  |
 
 - Apply HP changes only to new enemies. Add P to pause and resume.
 - Win when the timer reaches zero with HP remaining. On either outcome,
@@ -119,11 +119,73 @@ watch for that during playtests. Split systems into files as they grow.
 
 Choose one based on what felt repetitive or frustrating during playtests.
 
-| If playtests reveal… | Try… |
-| --- | --- |
-| Circling the perimeter always works | A charger that signals its path before rushing across the arena |
-| Every build feels alike | A close-range orbiting shield or a piercing bolt as a second weapon |
-| Late choices feel predictable | A weapon evolution unlocked by maxing a weapon and a related passive |
-| Returning for scattered XP feels tedious | A rare pickup that pulls every gem toward the player |
-| The last minute lacks a climax | A timed elite that drops a chest with a free upgrade |
-| Runs need longer-term goals | Unlock a new starting weapon for surviving with a specific build |
+| If playtests reveal…                     | Try…                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| Circling the perimeter always works      | A charger that signals its path before rushing across the arena      |
+| Every build feels alike                  | A close-range orbiting shield or a piercing bolt as a second weapon  |
+| Late choices feel predictable            | A weapon evolution unlocked by maxing a weapon and a related passive |
+| Returning for scattered XP feels tedious | A rare pickup that pulls every gem toward the player                 |
+| The last minute lacks a climax           | A timed elite that drops a chest with a free upgrade                 |
+| Runs need longer-term goals              | Unlock a new starting weapon for surviving with a specific build     |
+
+---
+
+## 3. Gameplay balance considerations
+
+Your initial configuration creates an interesting balance challenge.
+
+| Statistic            | Current value |
+| -------------------- | ------------: |
+| Player speed         |      180 px/s |
+| Enemy speed          |       55 px/s |
+| Projectile speed     |      300 px/s |
+| Firing interval      |     2 seconds |
+| Enemy spawn interval |   1.5 seconds |
+| Enemy HP             |             2 |
+| Projectile damage    |             1 |
+| Maximum enemies      |            10 |
+
+Assuming every projectile hits, with no additional delay from the projectile limit:
+
+- Maximum damage: 0.5 damage per second.
+- Maximum kills: 15 enemies per minute.
+- Enemy arrival rate: 40 enemies per minute until the population cap.
+
+That means the player will inevitably accumulate enemies at the starting power level, which could work well for a survival game.
+
+However, keep an eye on how quickly the player can earn their first upgrade.
+
+### Suggested initial upgrade pool
+
+| Upgrade               | Effect per level          | Suggested limit |
+| --------------------- | ------------------------- | --------------- |
+| Rapid Fire            | −15% firing interval      | 0.25s minimum   |
+| High Velocity         | +75 px/s projectile speed | 900 px/s        |
+| Additional Projectile | +1 concurrent projectile  | 8               |
+| Heavy Rounds          | +1 damage                 | 5               |
+| Quick Feet            | +15 px/s movement speed   | 300 px/s        |
+| Magnet                | +25 px pickup radius      | 175 px          |
+| Vitality              | +1 maximum HP and heal 1  | 12 HP           |
+
+One particularly interesting interaction is between projectile speed, firing interval, and concurrent projectile count.
+
+With a single active projectile, a shot traveling 900 pixels at 300 px/s takes three seconds to reach a stationary target. Reducing the firing interval below three seconds won't improve sustained firing in that situation until the projectile hits something or expires.
+
+That makes projectile velocity and concurrent projectile upgrades meaningful. I'd preserve that interaction and see how it feels during playtesting.
+
+## 4. Enemy scaling
+
+I'd initially scale enemies using elapsed survival time, independently of player level.
+
+For example:
+
+| Elapsed time | Enemy HP | Speed | Spawn interval | Population cap |
+| ------------ | -------: | ----: | -------------: | -------------: |
+| 0–30s        |        2 |    55 |           1.5s |             10 |
+| 30–60s       |        2 |    65 |           1.3s |             15 |
+| 60–90s       |        3 |    75 |           1.1s |             20 |
+| 90–120s      |        3 |    85 |           0.9s |             25 |
+| 120–150s     |        4 |    95 |           0.7s |             35 |
+| 150–180s     |        5 |   110 |           0.5s |             50 |
+
+These are speculative playtesting values. I'd apply scaling to newly spawned enemies so existing enemies retain predictable behavior.

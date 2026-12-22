@@ -1,0 +1,44 @@
+#ifndef __CONFIG_H__
+#define __CONFIG_H__
+
+#define SCREEN_WIDTH 1280
+#define SCREEN_HEIGHT 720
+
+#define HP_FONT_SIZE 40
+#define HP_FONT_COLOR RED
+#define HP_FONT_PADDING 5
+
+/*
+ * Maximum number of enemies alive at any given time
+ */
+#define MAX_ENEMIES 10
+
+/*
+ * Maximum number of projectiles alive at any given time
+ */
+#define MAX_PROJECTILES 100
+
+/*
+ * Starting values for player and enemies. These can be tweaked to adjust the
+ * difficulty of the game.
+ */
+#define PLAYER_SPEED 180.0f
+#define PLAYER_RADIUS 20.0f
+#define PLAYER_COLOR BLUE
+#define PLAYER_INITIAL_HP 5
+#define PLAYER_INVINCIBILITY_TIME 0.75f // seconds
+#define PLAYER_BLINK_PERIOD 0.1f        // seconds
+#define PLAYER_BLINK_DUTY_CYCLE PLAYER_BLINK_PERIOD / 2.0f
+#define PLAYER_BASE_FIRE_INTERVAL 2.0f // seconds
+#define PLAYER_PROJECTILE_SPEED 180.0f // pixels/second
+#define PLAYER_ACCURACY 0.75f          // percentage - affects spread
+
+#define ENEMY_SPEED 55.0f
+#define ENEMY_RADIUS 20.0f
+#define ENEMY_COLOR RED
+#define ENEMY_SPAWN_INTERVAL 1.5f
+#define ENEMY_INITIAL_HP 2
+#define ENEMY_DAMAGE 1
+#define ENEMY_MIN_SPAWN_DISTANCE 120.f
+
+#endif // __CONFIG_H__

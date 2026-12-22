@@ -1,29 +1,7 @@
+#include "core/config.h"
 #include "raylib.h"
 #include "raymath.h"
-
-#define SCREEN_WIDTH 1280
-#define SCREEN_HEIGHT 720
-
-#define HP_FONT_SIZE 40
-#define HP_FONT_COLOR RED
-#define HP_FONT_PADDING 5
-
-#define PLAYER_SPEED 180.0f
-#define PLAYER_RADIUS 20.0f
-#define PLAYER_COLOR BLUE
-#define PLAYER_INITIAL_HP 5
-#define PLAYER_INVINCIBILITY_TIME 0.75f
-#define PLAYER_BLINK_PERIOD 0.1f
-#define PLAYER_BLINK_DUTY_CYCLE PLAYER_BLINK_PERIOD / 2.0f
-
-#define ENEMY_SPEED 55.0f
-#define ENEMY_RADIUS 20.0f
-#define ENEMY_COLOR RED
-#define ENEMY_SPAWN_INTERVAL 1.5f
-#define MAX_ENEMIES 10
-#define ENEMY_INITIAL_HP 2
-#define ENEMY_DAMAGE 1
-#define ENEMY_MIN_SPAWN_DISTANCE 120.f
+#include <float.h>
 
 typedef enum { PLAYER, ENEMY } ActorType;
 
@@ -36,14 +14,25 @@ typedef struct Actor {
   Color color;
   int hp;
   float last_hit_time;
+  float last_shot_time;
   bool is_invincible;
 } Actor;
+
+typedef struct Projectile {
+  Vector2 position;
+  Vector2 direction;
+  float speed;
+  float radius;
+  Color color;
+} Projectile;
 
 typedef struct GameState {
   Actor player;
   Actor enemies[MAX_ENEMIES];
   int enemy_count;
   float enemy_spawn_timer;
+  Projectile projectiles[MAX_ENEMIES];
+  int projectile_count;
 } GameState;
 
 static void update_actor_position(Actor *actor) {
@@ -77,6 +66,20 @@ static Vector2 get_enemy_movement_vector(Actor *enemy, Actor *player) {
   return Vector2Normalize(direction);
 }
 
+static Vector2 find_closest_enemy(GameState *game_state) {
+  Actor *closest_enemy = nullptr;
+  float distance_to_closest_enemy = FLT_MAX;
+  for (int i = 0; i < game_state->enemy_count; i++) {
+    float distance = Vector2Distance(game_state->player.position,
+                                     game_state->enemies[i].position);
+    if (distance < distance_to_closest_enemy) {
+      closest_enemy = &game_state->enemies[i];
+      distance_to_closest_enemy = distance;
+    }
+  }
+  return closest_enemy ? closest_enemy->position : (Vector2){0, 0};
+}
+
 static void update_player(GameState *game_state, float delta_time) {
   Actor *player = &game_state->player;
 
@@ -85,6 +88,22 @@ static void update_player(GameState *game_state, float delta_time) {
   player->position = Vector2Add(game_state->player.position,
                                 Vector2Scale(velocity, delta_time));
   update_actor_position(&game_state->player);
+
+  // shoot?
+  Vector2 closest_enemy_position = find_closest_enemy(game_state);
+  player->last_shot_time += delta_time;
+  if (player->last_shot_time >= PLAYER_BASE_FIRE_INTERVAL) {
+    Projectile projectile = {.position = player->position,
+                             .direction = Vector2Normalize(Vector2Subtract(
+                                 closest_enemy_position, player->position)),
+                             .speed = PLAYER_PROJECTILE_SPEED,
+                             .radius = 5.0f,
+                             .color = ORANGE};
+    game_state->projectiles[game_state->projectile_count] = projectile;
+    game_state->projectile_count++;
+
+    player->last_shot_time = 0;
+  }
 
   if (player->is_invincible) {
     player->last_hit_time += delta_time;
@@ -105,6 +124,50 @@ static void update_player(GameState *game_state, float delta_time) {
         player->hp -= ENEMY_DAMAGE;
         player->last_hit_time = 0;
         player->is_invincible = true;
+        break;
+      }
+    }
+  }
+}
+static void remove_projectile(GameState *game_state, int index) {
+  game_state->projectiles[index] =
+      game_state->projectiles[game_state->projectile_count - 1];
+  game_state->projectile_count--;
+}
+
+static void cull_dead_enemies(GameState *game_state) {
+  for (int i = 0; i < game_state->enemy_count; i++) {
+    if (game_state->enemies[i].hp <= 0) {
+      game_state->enemies[i] = game_state->enemies[game_state->enemy_count - 1];
+      game_state->enemy_count--;
+      i--; // stay on the same index to check the swapped enemy
+    }
+  }
+}
+
+static void update_projectiles(GameState *game_state, float delta_time) {
+  for (int i = 0; i < game_state->projectile_count; i++) {
+    Projectile *projectile = &game_state->projectiles[i];
+    Vector2 velocity = Vector2Scale(projectile->direction, projectile->speed);
+    projectile->position =
+        Vector2Add(projectile->position, Vector2Scale(velocity, delta_time));
+
+    // remove projectiles that are out of bounds
+    if (projectile->position.x < 0 || projectile->position.x > SCREEN_WIDTH ||
+        projectile->position.y < 0 || projectile->position.y > SCREEN_HEIGHT) {
+      remove_projectile(game_state, i);
+      i--; // stay on the same index to check the swapped projectile
+      continue;
+    }
+
+    // check for collisions with enemies
+    for (int j = 0; j < game_state->enemy_count; j++) {
+      Actor *enemy = &game_state->enemies[j];
+      if (CheckCollisionCircles(projectile->position, projectile->radius,
+                                enemy->position, enemy->radius)) {
+        enemy->hp--;
+        remove_projectile(game_state, i);
+        i--; // stay on the same index to check the swapped projectile
         break;
       }
     }
@@ -155,19 +218,38 @@ static bool spawn_enemy(GameState *game_state) {
   return false;
 }
 
-static void update_enemy(Actor *enemy, Actor *player, float delta_time) {
-  enemy->direction = get_enemy_movement_vector(enemy, player);
-  Vector2 velocity = Vector2Scale(enemy->direction, enemy->speed);
-  enemy->position =
-      Vector2Add(enemy->position, Vector2Scale(velocity, delta_time));
-  update_actor_position(enemy);
+static void update_enemies(GameState *game_state, float delta_time) {
+  for (int i = 0; i < game_state->enemy_count; i++) {
+    Actor *enemy = &game_state->enemies[i];
+    enemy->direction = get_enemy_movement_vector(enemy, &game_state->player);
+    Vector2 velocity = Vector2Scale(enemy->direction, enemy->speed);
+    enemy->position =
+        Vector2Add(enemy->position, Vector2Scale(velocity, delta_time));
+    update_actor_position(enemy);
+    for (int j = i + 1; j < game_state->enemy_count; j++) {
+      // check for collisions with other enemies
+      if (CheckCollisionCircles(enemy->position, enemy->radius,
+                                game_state->enemies[j].position,
+                                game_state->enemies[j].radius)) {
+        // simple collision response: move the enemies apart
+        Vector2 direction =
+            Vector2Subtract(enemy->position, game_state->enemies[j].position);
+        direction = Vector2Normalize(direction);
+        float overlap =
+            (enemy->radius + game_state->enemies[j].radius) -
+            Vector2Distance(enemy->position, game_state->enemies[j].position);
+        enemy->position =
+            Vector2Add(enemy->position, Vector2Scale(direction, overlap / 2));
+        game_state->enemies[j].position =
+            Vector2Subtract(game_state->enemies[j].position,
+                            Vector2Scale(direction, overlap / 2));
+      }
+    }
+  }
 }
 
 static void draw_actor(Actor *actor) {
   DrawCircleV(actor->position, actor->radius, actor->color);
-  // add the direction indicttor
-  Vector2 end = Vector2Add(actor->position, Vector2Scale(actor->direction, 30));
-  DrawLineV(actor->position, end, GREEN);
 
   // show enemy HP as text above the actor
   if (actor->type == ENEMY) {
@@ -176,6 +258,19 @@ static void draw_actor(Actor *actor) {
     int x = actor->position.x - ((float)width / 2);
     int y = actor->position.y - actor->radius - HP_FONT_SIZE - HP_FONT_PADDING;
     DrawText(hp, x, y, HP_FONT_SIZE, BLACK);
+  }
+}
+
+static void draw_enemies(GameState *game_state) {
+  for (int i = 0; i < game_state->enemy_count; i++) {
+    draw_actor(&game_state->enemies[i]);
+  }
+}
+
+static void draw_projectiles(GameState *game_state) {
+  for (int i = 0; i < game_state->projectile_count; i++) {
+    Projectile *projectile = &game_state->projectiles[i];
+    DrawCircleV(projectile->position, projectile->radius, projectile->color);
   }
 }
 
@@ -235,21 +330,21 @@ int main(void) {
       }
 
       update_player(&game_state, delta_time);
-      for (int i = 0; i < game_state.enemy_count; i++) {
-        update_enemy(&game_state.enemies[i], &game_state.player, delta_time);
-      }
+      update_projectiles(&game_state, delta_time);
+      cull_dead_enemies(&game_state);
+      update_enemies(&game_state, delta_time);
     }
+
     // Draw
     BeginDrawing();
     ClearBackground(RAYWHITE);
 
     // draw enemy
-    for (int i = 0; i < game_state.enemy_count; i++) {
-      draw_actor(&game_state.enemies[i]);
-    }
+    draw_enemies(&game_state);
 
     // draw player
     draw_actor(&game_state.player);
+    draw_projectiles(&game_state);
 
     DrawText(TextFormat("HP: %d", game_state.player.hp), 10, 10, HP_FONT_SIZE,
              HP_FONT_COLOR);
