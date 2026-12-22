@@ -1,5 +1,6 @@
 #include "game.h"
 #include "core/enemy.h"
+#include "core/item.h"
 #include "core/player.h"
 #include "core/projectile.h"
 #include "ui/hud.h"
@@ -10,6 +11,7 @@ static void _update_playing(GameState *game, float delta_time) {
   player_update(game, delta_time);
   // weapon_update(game, delta_time);
   enemies_update(game, delta_time);
+  items_update(game, delta_time);
   projectiles_update(game, delta_time);
 
   if (game->player.actor.hp <= 0) {
@@ -45,6 +47,7 @@ void game_update(GameState *game, float delta_time) {
 void game_draw(const GameState *game) {
   enemies_draw(game);
   player_draw(&game->player);
+  items_draw(game);
   projectiles_draw(game);
   hud_draw(game);
 

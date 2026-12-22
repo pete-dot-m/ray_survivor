@@ -76,10 +76,17 @@ static void _constrain_enemies(GameState *game) {
 
 static void _cull_dead(GameState *game) {
   for (int i = 0; i < game->enemy_count; i++) {
-    if (game->enemies[i].actor.hp <= 0) {
+    Enemy *enemy = &game->enemies[i];
+    if (enemy->actor.hp <= 0) {
       game->kills++;
 
       // TODO: drop xp
+      Item item = {.type = ITEM_XP,
+                   .position = enemy->actor.position,
+                   .value = enemy->xp_reward,
+                   .lifetime = ITEM_LIFETIME};
+      game->items[game->item_count] = item;
+      game->item_count++;
 
       game->enemies[i] = game->enemies[game->enemy_count - 1];
       game->enemy_count--;
@@ -118,7 +125,7 @@ bool enemy_spawn(GameState *game) {
                            .color = ENEMY_COLOR,
                            .hp = ENEMY_INITIAL_HP},
                  .damage = ENEMY_DAMAGE,
-                 .xp_reward = ENEMY_INITIAL_HP * 10};
+                 .xp_reward = ENEMY_XP_REWARD};
 
   Vector2 *position = &enemy.actor.position;
   float radius = enemy.actor.radius;

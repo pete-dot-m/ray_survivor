@@ -44,6 +44,13 @@ static void _handle_player_movement(Player *player, float delta_time) {
   actor_constrain_position(actor);
 }
 
+static Vector2 _apply_spread(Vector2 direction, float spread) {
+  float random = (float)GetRandomValue(-10000, 10000) / 10000.0f;
+  float angle = random * spread * DEG2RAD;
+
+  return Vector2Rotate(direction, angle);
+}
+
 static void _handle_player_shooting(GameState *game, float delta_time) {
   Player *player = &game->player;
   // shoot?
@@ -54,13 +61,16 @@ static void _handle_player_shooting(GameState *game, float delta_time) {
       player->last_shot_time >= PLAYER_BASE_FIRE_INTERVAL &&
       game->projectile_count < MAX_PROJECTILES) {
 
-    Projectile projectile = {
-        .position = player->actor.position,
-        .direction = Vector2Normalize(Vector2Subtract(
-            closest_enemy->actor.position, player->actor.position)),
-        .speed = PLAYER_PROJECTILE_SPEED,
-        .radius = 5.0f,
-        .color = ORANGE};
+    Vector2 aim = Vector2Normalize(
+        Vector2Subtract(closest_enemy->actor.position, player->actor.position));
+    float spread = MAX_PROJECTILE_SPREAD * (1.0f - player->accuracy);
+    aim = _apply_spread(aim, spread);
+
+    Projectile projectile = {.position = player->actor.position,
+                             .direction = aim,
+                             .speed = PLAYER_PROJECTILE_SPEED,
+                             .radius = 5.0f,
+                             .color = ORANGE};
 
     game->projectiles[game->projectile_count] = projectile;
     game->projectile_count++;
@@ -96,6 +106,24 @@ static void _handle_player_damage(GameState *game, float delta_time) {
   }
 }
 
+static void _handle_player_items(GameState *game) {
+  Player *player = &game->player;
+  for (int i = 0; i < game->item_count; i++) {
+    Item *item = &game->items[i];
+    if (CheckCollisionCircles(player->actor.position, player->actor.radius,
+                              item->position, item->radius)) {
+      switch (item->type) {
+      case ITEM_XP:
+        player->xp += item->value;
+        item->lifetime = 0;
+        break;
+      default:
+        break;
+      }
+    }
+  }
+}
+
 void player_init(Player *player) {
   *player = (Player){
       .actor = {.position = {SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f},
@@ -105,15 +133,23 @@ void player_init(Player *player) {
                 .hp = PLAYER_INITIAL_HP},
       .last_hit_time = 0.0f,
       .last_shot_time = 0.0f,
-      .is_invincible = false};
+      .is_invincible = false,
+      .accuracy = 0.0f};
 }
 
 void player_update(GameState *game, float delta_time) {
   Player *player = &game->player;
 
   _handle_player_damage(game, delta_time);
+  _handle_player_items(game);
   _handle_player_movement(player, delta_time);
   _handle_player_shooting(game, delta_time);
 }
 
 void player_draw(const Player *player) { actor_draw(&player->actor); }
+
+void player_level_up(Player *player) {
+  player->level++;
+  // player->accuracy += 0.1f;
+  // player->actor.hp += 1;
+}

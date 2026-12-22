@@ -20,6 +20,20 @@ typedef struct Projectile {
   int damage;
 } Projectile;
 
+typedef enum {
+  ITEM_XP,
+  ITEM_HEALTH,
+  ITEM_COIN,
+} ItemType;
+
+typedef struct Item {
+  ItemType type;
+  Vector2 position;
+  int value;
+  float radius;
+  float lifetime;
+} Item;
+
 typedef struct Actor {
   Vector2 position;
   Vector2 direction;
@@ -34,6 +48,10 @@ typedef struct Player {
   float last_hit_time;
   float last_shot_time;
   bool is_invincible;
+  float accuracy;
+  int xp;
+  int level;
+  int gold;
 } Player;
 
 typedef struct Enemy {
@@ -62,6 +80,9 @@ typedef struct GameState {
 
   Projectile projectiles[MAX_PROJECTILES];
   int projectile_count;
+
+  Item items[MAX_ITEMS];
+  int item_count;
 
   float elapsed_time;
   int kills;

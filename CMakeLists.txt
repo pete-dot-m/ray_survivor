@@ -30,7 +30,13 @@ file(GLOB PROJECT_SOURCES CONFIGURE_DEPENDS
 )
 
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
-target_compile_options(${PROJECT_NAME} PRIVATE -g -O0 -Wall -Wextra -Wpedantic)
+if(MSVC)
+    # Applies to MSVC on Windows
+    target_compile_options(my_app PRIVATE /W4 /WX)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    # Applies to GCC/Clang on Linux (and MinGW/Clang on Windows)
+    target_compile_options(my_app PRIVATE -g -O0 -Wall -Wextra -Werror)
+endif()
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
 

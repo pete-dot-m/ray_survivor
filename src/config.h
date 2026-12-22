@@ -16,6 +16,13 @@
  * Maximum number of projectiles alive at any given time
  */
 #define MAX_PROJECTILES 100
+#define MAX_PROJECTILE_SPREAD 15.0f // degrees
+
+/*
+ * Item drops
+ */
+#define MAX_ITEMS MAX_ENEMIES * 10
+#define ITEM_LIFETIME 10.0f // seconds
 
 /*
  * Starting values for player and enemies. These can be tweaked to adjust the
@@ -30,7 +37,7 @@
 #define PLAYER_BLINK_DUTY_CYCLE PLAYER_BLINK_PERIOD / 2.0f
 #define PLAYER_BASE_FIRE_INTERVAL 2.0f // seconds
 #define PLAYER_PROJECTILE_SPEED 180.0f // pixels/second
-#define PLAYER_ACCURACY 0.75f          // percentage - affects spread
+#define PLAYER_ACCURACY 0.0f
 
 #define ENEMY_SPEED 55.0f
 #define ENEMY_RADIUS 20.0f
@@ -39,3 +46,4 @@
 #define ENEMY_INITIAL_HP 2
 #define ENEMY_DAMAGE 1
 #define ENEMY_MIN_SPAWN_DISTANCE 120.f
+#define ENEMY_XP_REWARD 1
