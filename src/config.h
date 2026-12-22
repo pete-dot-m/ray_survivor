@@ -1,5 +1,4 @@
-#ifndef __CONFIG_H__
-#define __CONFIG_H__
+#pragma once
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -40,5 +39,3 @@
 #define ENEMY_INITIAL_HP 2
 #define ENEMY_DAMAGE 1
 #define ENEMY_MIN_SPAWN_DISTANCE 120.f
-
-#endif // __CONFIG_H__

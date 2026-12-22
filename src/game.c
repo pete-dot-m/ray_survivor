@@ -1,0 +1,54 @@
+#include "game.h"
+#include "core/enemy.h"
+#include "core/player.h"
+#include "core/projectile.h"
+#include "ui/hud.h"
+
+static void _update_playing(GameState *game, float delta_time) {
+  game->elapsed_time += delta_time;
+
+  player_update(game, delta_time);
+  // weapon_update(game, delta_time);
+  enemies_update(game, delta_time);
+  projectiles_update(game, delta_time);
+
+  if (game->player.actor.hp <= 0) {
+    game->phase = GAME_OVER;
+  }
+}
+
+void game_reset(GameState *game) {
+  *game = (GameState){0};
+
+  game->phase = GAME_PLAYING;
+  player_init(&game->player);
+  enemy_spawn(game);
+}
+
+void game_update(GameState *game, float delta_time) {
+  switch (game->phase) {
+  case GAME_PLAYING:
+    _update_playing(game, delta_time);
+    break;
+
+  case GAME_OVER:
+    if (IsKeyPressed(KEY_R)) {
+      game_reset(game);
+    }
+    break;
+
+  default:
+    break;
+  }
+}
+
+void game_draw(const GameState *game) {
+  enemies_draw(game);
+  player_draw(&game->player);
+  projectiles_draw(game);
+  hud_draw(game);
+
+  if (game->phase == GAME_OVER) {
+    hud_draw_game_over();
+  }
+}

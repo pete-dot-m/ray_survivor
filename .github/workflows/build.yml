@@ -4,9 +4,9 @@ name: CMake on multiple platforms
 
 on:
   push:
-    branches: ["release0-1"]
+    branches: ["main"]
   pull_request:
-    branches: ["release0-1"]
+    branches: ["main"]
 
 jobs:
   build:

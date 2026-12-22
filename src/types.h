@@ -1,0 +1,68 @@
+#pragma once
+
+#include "config.h"
+#include "raylib.h"
+
+typedef struct Weapon {
+  float fire_interval;
+  float cooldown;
+  float projectile_speed;
+  int projectile_limit;
+  int damage;
+} Weapon;
+
+typedef struct Projectile {
+  Vector2 position;
+  Vector2 direction;
+  float speed;
+  float radius;
+  Color color;
+  int damage;
+} Projectile;
+
+typedef struct Actor {
+  Vector2 position;
+  Vector2 direction;
+  float speed;
+  float radius;
+  Color color;
+  int hp;
+} Actor;
+
+typedef struct Player {
+  Actor actor;
+  float last_hit_time;
+  float last_shot_time;
+  bool is_invincible;
+} Player;
+
+typedef struct Enemy {
+  Actor actor;
+  Weapon weapon;
+  int damage;
+  int xp_reward;
+} Enemy;
+
+typedef enum {
+  GAME_PLAYING,
+  GAME_PAUSED,
+  GAME_LEVEL_UP,
+  GAME_OVER,
+  GAME_VICTORY
+} GamePhase;
+
+typedef struct GameState {
+  GamePhase phase;
+
+  Player player;
+
+  Enemy enemies[MAX_ENEMIES];
+  int enemy_count;
+  float enemy_spawn_timer;
+
+  Projectile projectiles[MAX_PROJECTILES];
+  int projectile_count;
+
+  float elapsed_time;
+  int kills;
+} GameState;

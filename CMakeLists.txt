@@ -22,21 +22,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(raylib)
 
-# Adding our source files
-set(PROJECT_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/src/core") # Define PROJECT_INCLUDE to be the path to the include directory of the project
-file(GLOB CORE_SOURCES CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_LIST_DIR}/src/core/*.c"
-)
-set(PROJECT_SOURCES
-  src/main.c
-  "${CORE_SOURCES}"
+# Game sources
+file(GLOB PROJECT_SOURCES CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.c"
 )
 
-# Declaring our executable
-add_compile_options(-g -O0 -Wall -Wextra -Wpedantic)
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
-target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCES})
-target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_INCLUDE})
+target_compile_options(${PROJECT_NAME} PRIVATE -g -O0 -Wall -Wextra -Wpedantic)
+target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
 
 # Setting ASSETS_PATH
