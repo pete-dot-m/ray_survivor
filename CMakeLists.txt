@@ -32,19 +32,25 @@ file(GLOB PROJECT_SOURCES CONFIGURE_DEPENDS
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
 
 find_package(Git QUIET)
-if(NOT GAME_VERSION AND GIT_FOUND)
+
+set(GAME_VERSION "dev")
+if(GIT_FOUND)
     execute_process(
-        COMMAND "${GIT_EXECUTABLE}" describe --tags --always --dirty
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        OUTPUT_VARIABLE GAME_VERSION
+        COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        OUTPUT_VARIABLE GIT_VERSION
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
     )
+
+    if(GIT_VERSION)
+        set(GAME_VERSION "${GIT_VERSION}")
+    endif()
 endif()
-if(NOT GAME_VERSION)
-    set(GAME_VERSION "dev")
-endif()
-target_compile_definitions(${PROJECT_NAME} PRIVATE GAME_VERSION="${GAME_VERSION}")
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    GAME_VERSION="${GAME_VERSION}"
+)
 
 if(MSVC)
     # Applies to MSVC on Windows
