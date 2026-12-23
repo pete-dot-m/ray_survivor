@@ -34,6 +34,7 @@ add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
 find_package(Git QUIET)
 
 set(GAME_VERSION "dev")
+
 if(GIT_FOUND)
     execute_process(
         COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
@@ -42,15 +43,27 @@ if(GIT_FOUND)
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
     )
-
     if(GIT_VERSION)
         set(GAME_VERSION "${GIT_VERSION}")
     endif()
 endif()
-
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     GAME_VERSION="${GAME_VERSION}"
 )
+
+if(GIT_FOUND)
+  execute_process(
+    COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    OUTPUT_VARIABLE GIT_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
+endif()
+if(DEFINED(ENV{GITHUB_RUN_NUMBER}))
+  string(APPEND GAME_VERSION
+    " (build $ENV{GITHUB_RUN_NUMBER}, ${GIT_HASH})")
+endif()
 
 if(MSVC)
     # Applies to MSVC on Windows

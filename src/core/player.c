@@ -58,7 +58,7 @@ static void _handle_player_shooting(GameState *game, float delta_time) {
   player->last_shot_time += delta_time;
 
   if (closest_enemy != nullptr &&
-      player->last_shot_time >= PLAYER_BASE_FIRE_INTERVAL &&
+      player->last_shot_time >= player->fire_interval &&
       game->projectile_count < MAX_PROJECTILES) {
 
     Vector2 aim = Vector2Normalize(
@@ -124,6 +124,26 @@ static void _handle_player_items(GameState *game) {
   }
 }
 
+static void _handle_player_level_up(GameState *game, float delta_time) {
+  Player *player = &game->player;
+  if (player->xp >= game->next_level) {
+    player->level++;
+    player->actor.hp =
+        PLAYER_INITIAL_HP + (player->level * PLAYER_HP_MULTIPLIER);
+    player->available_hp = player->actor.hp;
+
+    // increase accuracy by 5% each level up
+    player->accuracy += 0.05f;
+
+    // increase fire rate by 5% each level up (decrease fire interval)
+    player->fire_interval *= 0.95f;
+
+    player->xp = 0;
+    game->next_level *= XP_LEVEL_MULTIPLIER;
+    game->phase = GAME_LEVEL_UP;
+  }
+}
+
 void player_init(Player *player) {
   *player = (Player){
       .actor = {.position = {SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f},
@@ -131,10 +151,13 @@ void player_init(Player *player) {
                 .radius = PLAYER_RADIUS,
                 .color = BLUE,
                 .hp = PLAYER_INITIAL_HP},
+      .available_hp = PLAYER_INITIAL_HP,
       .last_hit_time = 0.0f,
       .last_shot_time = 0.0f,
+      .fire_interval = PLAYER_BASE_FIRE_INTERVAL,
       .is_invincible = false,
       .accuracy = 0.0f,
+      .level = 1,
       .level_up_xp = INITIAL_XP_LEVEL,
       .xp = 0,
       .gold = 0};
@@ -143,6 +166,7 @@ void player_init(Player *player) {
 void player_update(GameState *game, float delta_time) {
   Player *player = &game->player;
 
+  _handle_player_level_up(game, delta_time);
   _handle_player_damage(game, delta_time);
   _handle_player_items(game);
   _handle_player_movement(player, delta_time);
@@ -150,9 +174,3 @@ void player_update(GameState *game, float delta_time) {
 }
 
 void player_draw(const Player *player) { actor_draw(&player->actor); }
-
-void player_level_up(Player *player) {
-  player->level++;
-  // player->accuracy += 0.1f;
-  // player->actor.hp += 1;
-}

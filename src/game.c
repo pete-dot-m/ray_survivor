@@ -46,7 +46,9 @@ void game_update(GameState *game, float delta_time) {
     break;
 
   case GAME_LEVEL_UP:
-    _update_level_up(game, delta_time);
+    if (IsKeyPressed(KEY_R)) {
+      game->phase = GAME_PLAYING;
+    }
     break;
 
   default:
@@ -61,7 +63,14 @@ void game_draw(const GameState *game) {
   projectiles_draw(game);
   hud_draw(game);
 
-  if (game->phase == GAME_OVER) {
+  switch (game->phase) {
+  case GAME_LEVEL_UP:
+    hud_draw_level_up(game);
+    break;
+  case GAME_OVER:
     hud_draw_game_over();
+    break;
+  default:
+    break;
   }
 }

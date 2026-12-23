@@ -47,11 +47,13 @@ typedef struct Player {
   Actor actor;
   float last_hit_time;
   float last_shot_time;
+  float fire_interval;
   bool is_invincible;
   float accuracy;
-  int xp;
+  float xp;
+  float level_up_xp;
+  int available_hp;
   int level;
-  int level_up_xp;
   int gold;
 } Player;
 
@@ -87,5 +89,5 @@ typedef struct GameState {
 
   float elapsed_time;
   int kills;
-  int next_level;
+  float next_level;
 } GameState;
