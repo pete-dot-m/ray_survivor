@@ -30,6 +30,22 @@ file(GLOB PROJECT_SOURCES CONFIGURE_DEPENDS
 )
 
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
+
+find_package(Git QUIET)
+if(NOT GAME_VERSION AND GIT_FOUND)
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" describe --tags --always --dirty
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        OUTPUT_VARIABLE GAME_VERSION
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+endif()
+if(NOT GAME_VERSION)
+    set(GAME_VERSION "dev")
+endif()
+target_compile_definitions(${PROJECT_NAME} PRIVATE GAME_VERSION="${GAME_VERSION}")
+
 if(MSVC)
     # Applies to MSVC on Windows
     target_compile_options(${PROJECT_NAME} PRIVATE /W4 /WX)
@@ -40,6 +56,7 @@ endif()
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
 
-# Setting ASSETS_PATH
-target_compile_definitions(${PROJECT_NAME} PUBLIC ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets/") # Set the asset path macro to the absolute path on the dev machine
-#target_compile_definitions(${PROJECT_NAME} PUBLIC ASSETS_PATH="./assets/") # Set the asset path macro in release mode to a relative path that assumes the assets folder is in the same directory as the game executable
+# Release archives ship assets next to the executable.
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    ASSETS_PATH="$<IF:$<CONFIG:Release>,./assets/,${CMAKE_CURRENT_SOURCE_DIR}/assets/>"
+)

@@ -29,6 +29,9 @@ void hud_draw(const GameState *game) {
            SCREEN_WIDTH - rect_width - HP_FONT_PADDING + (rect_width / 2) -
                (xp_text_width / 2),
            HP_FONT_PADDING * 2, HP_FONT_SIZE, BLACK);
+
+  DrawText(GAME_VERSION, 10, SCREEN_HEIGHT - 25, 16, GRAY);
+  TraceLog(LOG_INFO, GAME_VERSION);
 }
 
 void hud_draw_game_over() {
