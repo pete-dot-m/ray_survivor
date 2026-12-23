@@ -24,7 +24,7 @@
 #define MAX_ITEMS MAX_ENEMIES * 10
 #define ITEM_LIFETIME 10.0f // seconds
 
-#define INITIAL_XP_LEVEL 5
+#define INITIAL_XP_LEVEL 5.0f
 #define XP_LEVEL_MULTIPLIER 1.5f
 
 /*
@@ -35,6 +35,7 @@
 #define PLAYER_RADIUS 20.0f
 #define PLAYER_COLOR BLUE
 #define PLAYER_INITIAL_HP 5
+#define PLAYER_HP_MULTIPLIER 1
 #define PLAYER_INVINCIBILITY_TIME 0.75f // seconds
 #define PLAYER_BLINK_PERIOD 0.1f        // seconds
 #define PLAYER_BLINK_DUTY_CYCLE PLAYER_BLINK_PERIOD / 2.0f
