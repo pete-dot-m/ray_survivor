@@ -134,7 +134,10 @@ void player_init(Player *player) {
       .last_hit_time = 0.0f,
       .last_shot_time = 0.0f,
       .is_invincible = false,
-      .accuracy = 0.0f};
+      .accuracy = 0.0f,
+      .level_up_xp = INITIAL_XP_LEVEL,
+      .xp = 0,
+      .gold = 0};
 }
 
 void player_update(GameState *game, float delta_time) {

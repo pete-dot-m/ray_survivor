@@ -19,10 +19,16 @@ static void _update_playing(GameState *game, float delta_time) {
   }
 }
 
+static void _update_level_up(GameState *game, float delta_time) {
+  game->elapsed_time += delta_time;
+}
+
 void game_reset(GameState *game) {
   *game = (GameState){0};
 
   game->phase = GAME_PLAYING;
+  game->next_level = INITIAL_XP_LEVEL;
+
   player_init(&game->player);
   enemy_spawn(game);
 }
@@ -37,6 +43,10 @@ void game_update(GameState *game, float delta_time) {
     if (IsKeyPressed(KEY_R)) {
       game_reset(game);
     }
+    break;
+
+  case GAME_LEVEL_UP:
+    _update_level_up(game, delta_time);
     break;
 
   default:

@@ -24,6 +24,9 @@
 #define MAX_ITEMS MAX_ENEMIES * 10
 #define ITEM_LIFETIME 10.0f // seconds
 
+#define INITIAL_XP_LEVEL 5
+#define XP_LEVEL_MULTIPLIER 1.5f
+
 /*
  * Starting values for player and enemies. These can be tweaked to adjust the
  * difficulty of the game.

@@ -2,15 +2,32 @@
 
 void hud_draw(const GameState *game) {
   const char *hp_text = TextFormat("%d", game->player.actor.hp);
-  float text_width = MeasureText(hp_text, HP_FONT_SIZE);
-  float height = HP_FONT_SIZE + (HP_FONT_PADDING * 2);
-  float width = SCREEN_WIDTH / 8.0f;
-  DrawRectangleLines(HP_FONT_PADDING, HP_FONT_PADDING, width, height, BLACK);
-  float hp_width =
-      ((width - 2) * ((float)game->player.actor.hp / PLAYER_INITIAL_HP));
-  DrawRectangle(HP_FONT_PADDING + 1, HP_FONT_PADDING + 1, hp_width, height - 2,
-                RED);
-  DrawText(hp_text, HP_FONT_PADDING + (width / 2) - (text_width / 2),
+  float hp_text_width = MeasureText(hp_text, HP_FONT_SIZE);
+  const char *xp_text = TextFormat("%d", game->player.xp);
+  float xp_text_width = MeasureText(xp_text, HP_FONT_SIZE);
+  float rect_height = HP_FONT_SIZE + (HP_FONT_PADDING * 2);
+  float rect_width = SCREEN_WIDTH / 8.0f;
+
+  // health bar - left side
+  DrawRectangleLines(HP_FONT_PADDING, HP_FONT_PADDING, rect_width, rect_height,
+                     BLACK);
+  float hp_bar =
+      ((rect_width - 2) * ((float)game->player.actor.hp / PLAYER_INITIAL_HP));
+  DrawRectangle(HP_FONT_PADDING + 1, HP_FONT_PADDING + 1, hp_bar,
+                rect_height - 2, RED);
+  DrawText(hp_text, HP_FONT_PADDING + (rect_width / 2) - (hp_text_width / 2),
+           HP_FONT_PADDING * 2, HP_FONT_SIZE, BLACK);
+
+  // XP bar - right side
+  DrawRectangleLines(SCREEN_WIDTH - rect_width - HP_FONT_PADDING,
+                     HP_FONT_PADDING, rect_width, rect_height, BLACK);
+  float xp_bar =
+      ((rect_width - 2) * ((float)game->player.xp / game->next_level));
+  DrawRectangle(SCREEN_WIDTH - rect_width - HP_FONT_PADDING + 1,
+                HP_FONT_PADDING + 1, xp_bar, rect_height - 2, BLUE);
+  DrawText(xp_text,
+           SCREEN_WIDTH - rect_width - HP_FONT_PADDING + (rect_width / 2) -
+               (xp_text_width / 2),
            HP_FONT_PADDING * 2, HP_FONT_SIZE, BLACK);
 }
 

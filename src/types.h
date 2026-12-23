@@ -51,6 +51,7 @@ typedef struct Player {
   float accuracy;
   int xp;
   int level;
+  int level_up_xp;
   int gold;
 } Player;
 
@@ -86,4 +87,5 @@ typedef struct GameState {
 
   float elapsed_time;
   int kills;
+  int next_level;
 } GameState;
