@@ -1,7 +1,10 @@
 #include "enemy.h"
 #include "../config.h"
 #include "actor.h"
+#include "core/damage_indicator.h"
 #include "raymath.h"
+#include "ui/progress_bar.h"
+#include <limits.h>
 
 static Vector2 _get_enemy_direction(const Enemy *enemy, const Player *player) {
   Vector2 direction =
@@ -48,10 +51,10 @@ static void _separate_enemies(GameState *game) {
         float overlap =
             (this_enemy->radius + that_enemy->radius -
              Vector2Distance(this_enemy->position, that_enemy->position));
-        this_enemy->position = Vector2Add(this_enemy->position,
-                                          Vector2Scale(direction, overlap / 2));
+        this_enemy->position =
+            Vector2Add(this_enemy->position, Vector2Scale(direction, overlap));
         that_enemy->position = Vector2Subtract(
-            that_enemy->position, Vector2Scale(direction, overlap / 2));
+            that_enemy->position, Vector2Scale(direction, overlap));
       }
     }
   }
@@ -74,9 +77,13 @@ static void _constrain_enemies(GameState *game) {
   }
 }
 
-static void _cull_dead(GameState *game) {
+static void _cull_dead(GameState *game, float delta_time) {
   for (int i = 0; i < game->enemy_count; i++) {
     Enemy *enemy = &game->enemies[i];
+
+    Actor *actor = &enemy->actor;
+    actor_update(actor, delta_time);
+
     if (enemy->actor.hp <= 0) {
       game->kills++;
 
@@ -84,7 +91,7 @@ static void _cull_dead(GameState *game) {
       Item item = {.type = ITEM_XP,
                    .position = enemy->actor.position,
                    .value = enemy->xp_reward,
-                   .lifetime = ITEM_LIFETIME};
+                   .lifetime = INT_MAX};
       game->items[game->item_count] = item;
       game->item_count++;
 
@@ -96,7 +103,7 @@ static void _cull_dead(GameState *game) {
 }
 
 void enemies_update(GameState *game, float delta_time) {
-  _cull_dead(game);
+  _cull_dead(game, delta_time);
   _update_spawning(game, delta_time);
   _move_enemies(game, delta_time);
   _separate_enemies(game);
@@ -106,16 +113,15 @@ void enemies_update(GameState *game, float delta_time) {
 void enemies_draw(const GameState *game) {
   for (int i = 0; i < game->enemy_count; i++) {
     const Actor *actor = &game->enemies[i].actor;
-
     actor_draw(actor);
-
-    // show enemy HP as text above the actor
-    const char *hp = TextFormat("%d", actor->hp);
-    int width = MeasureText(hp, HP_FONT_SIZE);
-    int x = actor->position.x - ((float)width / 2);
-    int y = actor->position.y - actor->radius - HP_FONT_SIZE - HP_FONT_PADDING;
-    DrawText(hp, x, y, HP_FONT_SIZE, BLACK);
   }
+}
+
+void enemy_damage(Enemy *enemy, int damage) {
+  enemy->actor.hp -= damage;
+  Vector2 position = {.x = enemy->actor.position.x - (HP_FONT_SIZE / 2.0f),
+                      .y = enemy->actor.position.y - enemy->actor.radius};
+  damage_indicator_init(&enemy->actor.damage_indicator, position, damage);
 }
 
 bool enemy_spawn(GameState *game) {

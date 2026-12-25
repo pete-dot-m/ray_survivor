@@ -2,6 +2,7 @@
 #include "actor.h"
 #include "raylib.h"
 #include "raymath.h"
+#include "ui/progress_bar.h"
 #include <float.h>
 
 static Vector2 _get_player_movement_vector() {
@@ -68,6 +69,7 @@ static void _handle_player_shooting(GameState *game, float delta_time) {
 
     Projectile projectile = {.position = player->actor.position,
                              .direction = aim,
+                             .base_damage = PROJECTILE_BASE_DAMAGE,
                              .speed = PLAYER_PROJECTILE_SPEED,
                              .radius = 5.0f,
                              .color = ORANGE};
@@ -111,7 +113,7 @@ static void _handle_player_items(GameState *game) {
   for (int i = 0; i < game->item_count; i++) {
     Item *item = &game->items[i];
     if (CheckCollisionCircles(player->actor.position, player->actor.radius,
-                              item->position, item->radius)) {
+                              item->position, item->radius + 10)) {
       switch (item->type) {
       case ITEM_XP:
         player->xp += item->value;
@@ -173,4 +175,11 @@ void player_update(GameState *game, float delta_time) {
   _handle_player_shooting(game, delta_time);
 }
 
-void player_draw(const Player *player) { actor_draw(&player->actor); }
+void player_draw(const Player *player) {
+  actor_draw(&player->actor);
+  float bar_width = 40.0f;
+  float x = player->actor.position.x - (bar_width / 2.0f);
+  float y = player->actor.position.y + player->actor.radius + 2;
+  draw_progress_bar((Vector2){x, y}, 40.0f, 10.0f, player->actor.hp,
+                    player->available_hp, RED, GRAY);
+}

@@ -34,7 +34,7 @@ jobs:
             archive: ray_survivor-windows-x86_64.zip
             compiler: gcc
             linker_flags: -static
-            shell: 'msys2 {0}'
+            shell: "msys2 {0}"
 
     defaults:
       run:
@@ -72,10 +72,10 @@ jobs:
           -DCMAKE_C_COMPILER=${{ matrix.compiler }}
 
       - name: Build
-        run: cmake --build build --target ray_survivor --parallel 2
+        run: cmake --build build --parallel 2
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --no-tests=error
 
       # Clang checks compatibility. Ship one GCC build per platform.
       - name: Package executable and assets

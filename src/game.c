@@ -36,7 +36,19 @@ void game_reset(GameState *game) {
 void game_update(GameState *game, float delta_time) {
   switch (game->phase) {
   case GAME_PLAYING:
+    if (IsKeyPressed(KEY_ESCAPE)) {
+      game->phase = GAME_PAUSED;
+    }
     _update_playing(game, delta_time);
+    break;
+
+  case GAME_PAUSED:
+    if (IsKeyPressed(KEY_ESCAPE)) {
+      game->phase = GAME_PLAYING;
+    }
+    if (IsKeyPressed(KEY_Q)) {
+      game->phase = GAME_QUIT;
+    }
     break;
 
   case GAME_OVER:
@@ -64,11 +76,14 @@ void game_draw(const GameState *game) {
   hud_draw(game);
 
   switch (game->phase) {
+  case GAME_PAUSED:
+    hud_draw_paused_screen(game);
+    break;
   case GAME_LEVEL_UP:
     hud_draw_level_up(game);
     break;
   case GAME_OVER:
-    hud_draw_game_over();
+    hud_draw_game_over(game);
     break;
   default:
     break;

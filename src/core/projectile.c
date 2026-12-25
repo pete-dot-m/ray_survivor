@@ -1,4 +1,5 @@
 #include "projectile.h"
+#include "core/enemy.h"
 #include "raymath.h"
 
 static void _remove_projectile(GameState *game, int index) {
@@ -26,7 +27,7 @@ void projectiles_update(GameState *game, float delta_time) {
       Enemy *enemy = &game->enemies[j];
       if (CheckCollisionCircles(projectile->position, projectile->radius,
                                 enemy->actor.position, enemy->actor.radius)) {
-        enemy->actor.hp--;
+        enemy_damage(enemy, projectile->base_damage);
         _remove_projectile(game, i);
         i--; // stay on the same index to check the swapped projectile
         break;
