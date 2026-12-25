@@ -1,5 +1,6 @@
 #include "item.h"
 #include "raylib.h"
+#include <limits.h>
 
 static void _draw_item(const Item *item) {
   switch (item->type) {
@@ -14,6 +15,10 @@ static void _draw_item(const Item *item) {
 void items_update(GameState *game, float delta_time) {
   for (int i = 0; i < game->item_count; i++) {
     Item *item = &game->items[i];
+
+    if (item->lifetime == INT_MAX)
+      continue;
+
     item->lifetime -= delta_time;
 
     if (item->lifetime <= 0) {

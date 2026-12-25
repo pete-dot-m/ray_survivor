@@ -1,7 +1,16 @@
 #include "actor.h"
+#include "core/damage_indicator.h"
+
+void actor_update(Actor *actor, float delta_time) {
+  damage_indicator_update(&actor->damage_indicator, actor->position,
+                          delta_time);
+}
 
 void actor_draw(const Actor *actor) {
   DrawCircleV(actor->position, actor->radius, actor->color);
+  if (actor->damage_indicator.duration > 0) {
+    damage_indicator_draw(&actor->damage_indicator);
+  }
 }
 
 void actor_constrain_position(Actor *actor) {

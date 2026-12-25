@@ -17,8 +17,17 @@ typedef struct Projectile {
   float speed;
   float radius;
   Color color;
-  int damage;
+  int base_damage;
 } Projectile;
+
+typedef struct DamageIndicator {
+  Vector2 position;
+  float age;
+  float duration;
+  float rate;
+  float distance;
+  int value;
+} DamageIndicator;
 
 typedef enum {
   ITEM_XP,
@@ -41,6 +50,7 @@ typedef struct Actor {
   float radius;
   Color color;
   int hp;
+  DamageIndicator damage_indicator;
 } Actor;
 
 typedef struct Player {
@@ -69,7 +79,8 @@ typedef enum {
   GAME_PAUSED,
   GAME_LEVEL_UP,
   GAME_OVER,
-  GAME_VICTORY
+  GAME_VICTORY,
+  GAME_QUIT
 } GamePhase;
 
 typedef struct GameState {
